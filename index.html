@@ -4,72 +4,155 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hybrid AI Assistant</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="assets/css/styles.css" />
   </head>
-  <body
-    class="bg-[#0a0a0a] text-gray-100 h-screen flex flex-col overflow-hidden"
-  >
-    <!-- Fixed header -->
-    <header
-      class="fixed top-0 left-0 right-0 z-10 bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between"
-    >
-      <h1 class="text-lg font-semibold text-white tracking-tight">
-        Hybrid AI Assistant
-      </h1>
-      <div class="flex items-center gap-2 text-sm text-gray-400">
-        <span id="api-status" class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-gray-600"></span>
-          <span class="text-xs">Conectando...</span>
-        </span>
-      </div>
-    </header>
-
-    <!-- Main chat area (offset for fixed header + footer) -->
-    <main id="chat-container" class="flex-1 overflow-y-auto pt-16 pb-36 px-4">
-      <div class="max-w-4xl mx-auto space-y-4 py-4">
-        <!-- Messages rendered here by JS -->
-      </div>
-    </main>
-
-    <!-- Suggestion cards -->
-    <section id="suggestions" class="fixed bottom-20 left-0 right-0 px-4 pb-2">
-      <div class="max-w-4xl mx-auto grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <!-- 4 suggestion cards rendered by JS -->
-      </div>
-    </section>
-
-    <!-- Footer: loading indicator + input area -->
-    <footer
-      class="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 px-4 py-3"
-    >
-      <div class="max-w-4xl mx-auto space-y-2">
-        <!-- Loading indicator -->
-        <div
-          id="loading-indicator"
-          class="hidden text-sm text-gray-400 animate-pulse px-1"
-        >
-          IA pensando...
+  <body>
+    <div class="app">
+      <!-- ===================== SIDEBAR ===================== -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Brand -->
+        <div class="sidebar__brand">
+          <span class="sidebar__logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              <path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14z" />
+            </svg>
+          </span>
+          <span class="sidebar__name">Hybrid AI</span>
+          <span class="sidebar__tag">{ vista previa }</span>
         </div>
 
-        <!-- Input area -->
-        <div id="input-area" class="flex gap-2">
-          <input
-            type="text"
-            id="user-input"
-            placeholder="Escribe tu pregunta..."
-            class="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-150"
-          />
-          <button
-            id="send-btn"
-            class="bg-blue-600 hover:bg-blue-500 active:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-150"
-          >
-            Enviar
+        <!-- New session -->
+        <button class="btn-new-session" id="new-session-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Nueva sesión
+        </button>
+
+        <!-- Sessions / History -->
+        <nav class="sidebar__sessions" aria-label="Historial de sesiones">
+          <div class="sidebar__sessions-head">
+            <span>Sesiones</span>
+            <a href="#" id="show-all-sessions" class="link-muted">Mostrar todo</a>
+          </div>
+          <ul class="session-list" id="session-list">
+            <!-- Sessions rendered by JS -->
+          </ul>
+        </nav>
+
+        <!-- User profile -->
+        <div class="sidebar__profile">
+          <span class="avatar" id="user-avatar">J</span>
+          <span class="sidebar__email" id="user-email">jimmis@jimsimrodev.uk</span>
+        </div>
+      </aside>
+
+      <!-- ===================== MAIN PANEL ===================== -->
+      <main class="main">
+        <!-- Top bar -->
+        <header class="topbar">
+          <button class="icon-btn topbar__menu" id="menu-toggle" type="button" aria-label="Alternar menú">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
           </button>
+          <div class="api-status" id="api-status">
+            <span class="api-status__dot"></span>
+            <span class="api-status__text">Conectando...</span>
+          </div>
+        </header>
+
+        <!-- Chat scroll area -->
+        <section id="chat-container" class="chat">
+          <div class="chat__inner">
+            <!-- Welcome / empty state -->
+            <div class="welcome" id="welcome-screen">
+              <span class="welcome__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l2.4 6.4L21 11l-6.6 2.6L12 20l-2.4-6.4L3 11l6.6-2.6L12 2z" />
+                </svg>
+              </span>
+              <h1 class="welcome__title">¿En qué puedo ayudarte?</h1>
+              <p class="welcome__subtitle">
+                Pregúntame sobre políticas, personas o cualquier dato de tu base de conocimiento.
+              </p>
+            </div>
+            <!-- Messages rendered here by JS -->
+          </div>
+        </section>
+
+        <!-- Composer (suggestions + input) -->
+        <div class="composer">
+          <!-- Suggestion cards -->
+          <section id="suggestions" class="suggestions" aria-label="Preguntas sugeridas">
+            <!-- 4 suggestion cards rendered by JS -->
+          </section>
+
+          <!-- Loading indicator -->
+          <div id="loading-indicator" class="loading" hidden>
+            <span class="loading__dots"><i></i><i></i><i></i></span>
+            <span>IA pensando...</span>
+          </div>
+
+          <!-- Input container -->
+          <div class="input-box">
+            <textarea
+              id="user-input"
+              class="input-box__field"
+              rows="1"
+              placeholder="Escribe tu pregunta..."
+            ></textarea>
+
+            <div class="input-box__footer">
+              <div class="input-box__controls">
+                <!-- Autónomo toggle -->
+                <label class="switch" title="Modo autónomo">
+                  <input type="checkbox" id="autonomous-toggle" />
+                  <span class="switch__track"><span class="switch__thumb"></span></span>
+                  <span class="switch__label">Autónomo</span>
+                </label>
+
+                <!-- Repo selector -->
+                <div class="repo-select">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
+                  <select id="repo-select" aria-label="Seleccionar repositorio">
+                    <option value="knowledge-base">knowledge-base</option>
+                    <option value="tech-nebula">tech-nebula</option>
+                    <option value="xylos-v">xylos-v</option>
+                  </select>
+                </div>
+              </div>
+
+              <button id="send-btn" class="send-btn" type="button" aria-label="Enviar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="19" x2="12" y2="5" />
+                  <polyline points="5 12 12 5 19 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="composer__hint">Hybrid AI puede cometer errores. Verifica la información importante.</p>
         </div>
-      </div>
-    </footer>
+      </main>
+    </div>
+
+    <!-- Mobile overlay -->
+    <div class="overlay" id="overlay"></div>
 
     <script src="assets/js/app.js"></script>
   </body>
